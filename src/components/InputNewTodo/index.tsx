@@ -1,39 +1,46 @@
 import React from 'react';
 import styles from './InputNewTodo.module.css'
+import { Todo } from '../../types/list';
 
 type InputNewTodoProps = {
     todoTitle: string,
     onChange: (todoTitle: string) => void,
-    onSubmit: (todo: any) => void,
+    onSubmit: (todo: Omit<Todo, 'id'>) => void,
 
 }
-type InputNewTodoState = {
-    value: string
-}
 
-export class InputNewTodo extends React.Component<InputNewTodoProps, InputNewTodoState> {
-    componentDidUpdate(prevProps: Readonly<InputNewTodoProps>, prevState: Readonly<InputNewTodoState>, snapshot?: any) {
-        if (this.props.todoTitle !== prevProps.todoTitle) {
-            this.setState({value: this.props.todoTitle})
-        }
-    }
+export class InputNewTodo extends React.Component<InputNewTodoProps> {
+    // Компонент контролируемый через props, ему не требуеттся внутренне состояние и его контроль 
+    // componentDidUpdate(prevProps: Readonly<InputNewTodoProps>, prevState: Readonly<InputNewTodoState>, snapshot?: any) {
+    //     if (this.props.todoTitle !== prevProps.todoTitle) {
+    //         this.setState({value: this.props.todoTitle})
+    //     }
+    // }
 
     handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         this.props.onChange(e.target.value);
     }
 
     handleKeyDown = (event: React.KeyboardEvent) => {
-        if (event.keyCode !== 13) {
+        // keyCode - deprecated, использовал event.key
+        // if (event.keyCode !== 13) {
+        //     return;
+        // }
+        if (event.key !== 'Enter') {
             return;
         }
 
         event.preventDefault();
+        
+        // Использован title из prop и const вместо устаревшего var
+        // var val = this.state.value.trim();
 
-        var val = this.state.value.trim();
+        const trimmedValue = this.props.todoTitle.trim();
 
-        if (val) {
+        if (trimmedValue) {
             this.props.onSubmit({
-                title: this.state.value,
+                // Передавалось необработаное значение
+                title: trimmedValue,
                 isDone: false,
             });
             this.props.onChange('');
